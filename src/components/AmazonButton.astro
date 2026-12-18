@@ -1,0 +1,6 @@
+---
+import { amazonSearch } from '../config';
+interface Props { query: string; label?: string; class?: string }
+const { query, label = 'Voir les modèles sur Amazon', class: cls = '' } = Astro.props;
+---
+<a class={`btn btn-amazon ${cls}`} href={amazonSearch(query)} target="_blank" rel="sponsored nofollow noopener">{label} <span aria-hidden="true">↗</span></a>

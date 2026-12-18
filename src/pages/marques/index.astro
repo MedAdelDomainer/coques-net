@@ -1,0 +1,20 @@
+---
+import Base from '../../layouts/Base.astro';
+import ModelCard from '../../components/ModelCard.astro';
+import { brands, modelsByBrand } from '../../data/catalog';
+---
+<Base title="Coques par marque : iPhone, Samsung, Xiaomi, Pixel, Honor" description="Trouvez la coque de votre smartphone par marque : Apple iPhone, Samsung Galaxy, Xiaomi et Redmi, Google Pixel et Honor.">
+  <div class="container">
+    <nav class="breadcrumb"><a href="/">Accueil</a><span>›</span>Marques</nav>
+    <header class="page-head">
+      <h1>Coques par marque</h1>
+      <p class="muted">Sélectionnez votre marque puis votre modèle exact.</p>
+    </header>
+    {brands.map((b) => (
+      <section class="section" style="padding:24px 0">
+        <div class="section-head"><h2 style="margin:0">{b.name}</h2><a href={`/marques/${b.slug}/`}>Voir la page {b.name} →</a></div>
+        <div class="grid grid-3">{modelsByBrand(b.slug).map((m) => <ModelCard model={m} />)}</div>
+      </section>
+    ))}
+  </div>
+</Base>

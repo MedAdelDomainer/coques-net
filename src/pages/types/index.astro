@@ -1,0 +1,28 @@
+---
+import Base from '../../layouts/Base.astro';
+import { caseTypes } from '../../data/catalog';
+---
+<Base title="Les types de coques de téléphone comparés" description="Antichoc, transparente, silicone, portefeuille, MagSafe, fine : comparez les types de coques de téléphone, leurs avantages et leurs limites.">
+  <div class="container">
+    <nav class="breadcrumb"><a href="/">Accueil</a><span>›</span>Types de coques</nav>
+    <header class="page-head">
+      <h1>Les types de coques comparés</h1>
+      <p class="muted" style="max-width:720px">Chaque type de coque répond à un besoin différent. Ce tableau vous aide à repérer celui qui vous correspond avant de choisir votre modèle.</p>
+    </header>
+    <div class="prose" style="max-width:none">
+      <table>
+        <thead><tr><th>Type</th><th>Points forts</th><th>Limites</th><th>Pour qui ?</th></tr></thead>
+        <tbody>
+          {caseTypes.map((t) => (
+            <tr>
+              <td><a href={`/types/${t.slug}/`}><strong>{t.icon} {t.name}</strong></a></td>
+              <td>{t.pros.join(' · ')}</td>
+              <td>{t.cons.join(' · ')}</td>
+              <td>{t.forWho}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</Base>

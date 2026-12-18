@@ -1,0 +1,184 @@
+---
+import Base from '../layouts/Base.astro';
+import PhoneIcon from '../components/PhoneIcon.astro';
+import ModelCard from '../components/ModelCard.astro';
+import AmazonButton from '../components/AmazonButton.astro';
+import { models, caseTypes, getBrand, modelsByBrand, type Model, type CaseType } from '../data/catalog';
+import { SITE } from '../config';
+
+export function getStaticPaths() {
+  return models.map((m) => ({ params: { slug: `coque-${m.slug}` }, props: { model: m } }));
+}
+
+const { model } = Astro.props as { model: Model };
+const brand = getBrand(model.brand);
+const siblings = modelsByBrand(model.brand).filter((m) => m.slug !== model.slug).slice(0, 6);
+
+function queryFor(t: CaseType, m: Model) {
+  if (t.slug === 'portefeuille') return `etui portefeuille ${m.name}`;
+  if (t.slug === 'magnetique') return `coque ${m.name} ${m.brand === 'apple' ? 'magsafe' : 'magnetique'}`;
+  return `coque ${m.name} ${t.keyword}`;
+}
+
+// Types mis en avant selon le modèle
+const types = caseTypes.filter((t) => {
+  if (t.slug === 'magnetique' && model.foldable) return false;
+  return true;
+});
+
+const recommended = model.foldable
+  ? "une coque spécifique pliable qui protège les deux moitiés sans gêner la charnière"
+  : model.year >= 2026
+    ? "une coque antichoc avec rebords surélevés autour de l'écran et du module photo"
+    : "une coque antichoc ou une coque transparente renforcée, selon votre usage";
+
+const faq = [
+  {
+    q: `Quelle coque choisir pour bien protéger mon ${model.name} ?`,
+    a: `Pour une protection maximale, nous recommandons ${recommended}, associée à un verre trempé pour l'écran. Si vous faites attention à votre téléphone, une coque transparente ou fine suffit contre les rayures du quotidien.`,
+  },
+  {
+    q: `Une coque d'un autre modèle peut-elle aller sur le ${model.name} ?`,
+    a: `En général non. Même entre deux modèles proches, les dimensions, la position des boutons et la taille du module photo changent souvent de quelques millimètres. Achetez une coque dont la fiche indique explicitement « ${model.name} ».`,
+  },
+  model.magsafe
+    ? {
+        q: `Faut-il une coque MagSafe pour le ${model.name} ?`,
+        a: `Le ${model.name} est compatible MagSafe. Une coque classique trop épaisse peut affaiblir la tenue des accessoires magnétiques (chargeur, support voiture, porte-cartes). Si vous en utilisez, choisissez une coque avec aimants intégrés compatible MagSafe.`,
+      }
+    : model.foldable
+      ? {
+          q: `Une coque gêne-t-elle le pliage du ${model.name} ?`,
+          a: `Une coque bien conçue pour le ${model.name} laisse la charnière libre et ne bloque pas la fermeture. Évitez les coques génériques : sur un pliable, quelques dixièmes de millimètre suffisent à empêcher l'appareil de se fermer à plat.`,
+        }
+      : {
+          q: `Une coque transparente pour ${model.name} va-t-elle jaunir ?`,
+          a: `Les coques en TPU souple bas de gamme jaunissent avec les UV et le temps. Pour garder une coque claire plus longtemps, privilégiez le polycarbonate rigide ou les modèles indiquant un traitement anti-jaunissement.`,
+        },
+];
+
+const title = `Coque ${model.name} : quel modèle choisir ?`;
+const description = `Antichoc, transparente, silicone, portefeuille${model.magsafe ? ', MagSafe' : ''} : notre guide pour choisir la meilleure coque ${model.name}, avec les points à vérifier avant d'acheter.`;
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Accueil', item: SITE.url + '/' },
+      { '@type': 'ListItem', position: 2, name: brand.name, item: `${SITE.url}/marques/${brand.slug}/` },
+      { '@type': 'ListItem', position: 3, name: `Coque ${model.name}` },
+    ],
+  },
+];
+---
+<Base title={title} description={description} schema={schema}>
+  <div class="container">
+    <nav class="breadcrumb" aria-label="Fil d'Ariane"><a href="/">Accueil</a><span>›</span><a href={`/marques/${brand.slug}/`}>{brand.name}</a><span>›</span>Coque {model.name}</nav>
+    <header class="page-head" style="display:flex;gap:18px;align-items:center">
+      <PhoneIcon color={brand.color} size={64} foldable={model.foldable} />
+      <div>
+        <h1 style="margin-bottom:6px">Coque {model.name}</h1>
+        <p class="muted" style="margin:0">Notre guide pour choisir la bonne protection · {brand.name} · modèle {model.year}</p>
+      </div>
+    </header>
+
+    <div>
+      <div class="prose">
+        <p>
+          Vous cherchez une coque pour votre <strong>{model.name}</strong> ? Le bon choix dépend surtout de votre usage :
+          protection maximale contre les chutes, finesse, style ou praticité. Voici les principaux types de coques disponibles
+          pour ce modèle, leurs avantages et leurs limites, pour acheter la bonne du premier coup.
+        </p>
+        {model.note && <blockquote><p><strong>À savoir :</strong> {model.note}</p></blockquote>}
+
+        <h2>Les types de coques pour {model.name}</h2>
+      </div>
+    </div>
+
+    <div class="grid grid-3">
+      {types.map((t) => (
+        <div class="card type-card">
+          <span class="icon" aria-hidden="true">{t.icon}</span>
+          <h3>{t.slug === 'magnetique' && model.brand === 'apple' ? 'Coque MagSafe' : t.name} {model.name}</h3>
+          <p>{t.short}</p>
+          <ul>
+            {t.pros.slice(0, 2).map((p) => <li>{p}</li>)}
+            <li>{t.cons[0]}</li>
+          </ul>
+          <AmazonButton query={queryFor(t, model)} label="Voir sur Amazon" />
+        </div>
+      ))}
+    </div>
+
+    <div class="layout-article" style="margin-top:32px">
+      <div class="prose">
+        <h2>Notre recommandation</h2>
+        <p>
+          Pour la plupart des utilisateurs, nous conseillons {recommended}. Ajoutez un verre trempé ou un film de protection :
+          la coque protège le dos et les bords, mais l'écran reste la pièce la plus chère à remplacer.
+        </p>
+        {model.magsafe && (
+          <p>
+            Si vous utilisez un chargeur ou un support magnétique, prenez une coque <a href="/guides/coque-magsafe/">compatible MagSafe</a> :
+            les aimants intégrés assurent une bonne tenue et un alignement correct pour la recharge sans fil.
+          </p>
+        )}
+        {model.foldable && (
+          <p>
+            Sur un téléphone pliable, la qualité d'ajustement compte encore plus. Lisez notre{' '}
+            <a href="/guides/coque-telephone-pliable/">guide des coques pour pliables</a> avant d'acheter.
+          </p>
+        )}
+
+        <h2>Les 4 points à vérifier avant d'acheter</h2>
+        <ol>
+          <li><strong>Le nom exact du modèle :</strong> « {model.name} » doit figurer dans la fiche produit. Une coque prévue pour un modèle voisin ne s'ajustera pas correctement.</li>
+          <li><strong>Les rebords :</strong> ils doivent dépasser légèrement l'écran et le module photo, pour que ce ne soient pas eux qui touchent le sol.</li>
+          <li><strong>Les boutons et ouvertures :</strong> boutons recouverts ou découpés, port USB-C accessible, haut-parleurs dégagés.</li>
+          <li><strong>Les avis récents :</strong> lisez les commentaires qui parlent de l'ajustement, du jaunissement et de la tenue dans le temps.</li>
+        </ol>
+
+        <div style="margin:24px 0">
+          <AmazonButton query={`coque ${model.name}`} label={`Voir toutes les coques ${model.name}`} />
+        </div>
+
+        <h2>Questions fréquentes</h2>
+        <div class="faq">
+          {faq.map((f) => (
+            <details>
+              <summary>{f.q}</summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+      <aside class="aside">
+        <div class="callout warn">
+          <h3>Vérifiez la compatibilité</h3>
+          <p class="small">Le titre de l'annonce doit mentionner « {model.name} ». En cas de doute, regardez les dimensions indiquées dans la fiche produit.</p>
+        </div>
+        <div class="callout">
+          <h3>Guides utiles</h3>
+          <ul style="padding-left:18px;margin:0" class="small">
+            <li><a href="/guides/comment-choisir-coque-telephone/">Comment choisir sa coque</a></li>
+            <li><a href="/guides/coque-antichoc/">Coque antichoc : utile ou pas ?</a></li>
+            <li><a href="/guides/coque-transparente-jaunit/">Coque transparente qui jaunit</a></li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+
+    {siblings.length > 0 && (
+      <section class="section" style="padding-top:0">
+        <div class="section-head"><h2>Autres modèles {brand.name}</h2><a href={`/marques/${brand.slug}/`}>Tous les modèles →</a></div>
+        <div class="grid grid-3">{siblings.map((m) => <ModelCard model={m} />)}</div>
+      </section>
+    )}
+  </div>
+</Base>

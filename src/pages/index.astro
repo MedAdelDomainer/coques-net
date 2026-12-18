@@ -1,0 +1,97 @@
+---
+import Base from '../layouts/Base.astro';
+import ModelCard from '../components/ModelCard.astro';
+import PhoneIcon from '../components/PhoneIcon.astro';
+import { brands, models, caseTypes, modelsByBrand } from '../data/catalog';
+import { SITE } from '../config';
+
+const featured = models.filter((m) => m.badge === 'Nouveau' || m.badge === 'Populaire').slice(0, 12);
+const guides = (Object.values(import.meta.glob('./guides/*.md', { eager: true })) as any[]).slice(0, 6);
+const href = (u: string) => (u.endsWith('/') ? u : u + '/');
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'Coques.net',
+  url: SITE.url + '/',
+  inLanguage: 'fr-FR',
+  description: SITE.description,
+};
+---
+<Base title="Coques.net : trouvez la bonne coque pour votre téléphone" schema={schema}>
+  <section class="hero">
+    <div class="container">
+      <span class="eyebrow">Guides indépendants · mis à jour {SITE.lastUpdate}</span>
+      <h1>La bonne coque pour votre téléphone,<br />sans se tromper de modèle.</h1>
+      <p class="lead">
+        iPhone, Samsung Galaxy, Xiaomi, Google Pixel, Honor : choisissez votre modèle et découvrez quel type de coque
+        vous convient — antichoc, transparente, MagSafe, portefeuille — avec les points à vérifier avant d'acheter.
+      </p>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:24px">
+        <a class="btn btn-amazon" href="/marques/" style="background:var(--accent);color:#fff">Choisir ma marque</a>
+        <a class="btn btn-outline" href="/guides/comment-choisir-coque-telephone/">Comment choisir sa coque ?</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head"><h2>Choisissez votre marque</h2><a href="/marques/">Toutes les marques →</a></div>
+      <div class="grid grid-4">
+        {brands.map((b) => (
+          <a class="card" href={`/marques/${b.slug}/`} style="display:flex;align-items:center;gap:12px">
+            <PhoneIcon color={b.color} size={40} />
+            <span><strong>{b.name}</strong><br /><span class="muted small">{modelsByBrand(b.slug).length} modèles</span></span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-head"><h2>Modèles les plus recherchés</h2></div>
+      <div class="grid grid-3">{featured.map((m) => <ModelCard model={m} />)}</div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head"><h2>Quel type de coque ?</h2><a href="/types/">Comparer les types →</a></div>
+      <div class="grid grid-3">
+        {caseTypes.map((t) => (
+          <a class="card" href={`/types/${t.slug}/`}>
+            <div style="font-size:1.6rem" aria-hidden="true">{t.icon}</div>
+            <h3>{t.name}</h3>
+            <p>{t.short}</p>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-head"><h2>Guides d'achat</h2><a href="/guides/">Tous les guides →</a></div>
+      <div class="grid grid-3">
+        {guides.map((g) => (
+          <a class="card" href={href(g.url)}>
+            <h3>{g.frontmatter.short ?? g.frontmatter.title}</h3>
+            <p>{g.frontmatter.description}</p>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container prose">
+      <h2 style="margin-top:0">Pourquoi Coques.net ?</h2>
+      <p>
+        Il existe des milliers de coques pour chaque smartphone, et beaucoup se ressemblent. Notre objectif est simple :
+        vous aider à savoir <strong>quel type de coque</strong> correspond à votre usage, et éviter l'erreur la plus fréquente :
+        acheter une coque prévue pour un modèle voisin. Nous ne vendons rien directement ; nos liens mènent vers Amazon.fr,
+        où vous comparez les prix, les avis et les délais de livraison. <a href="/a-propos/">Découvrir notre méthode</a>.
+      </p>
+    </div>
+  </section>
+</Base>

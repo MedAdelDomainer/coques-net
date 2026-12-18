@@ -1,0 +1,53 @@
+---
+import Base from '../../layouts/Base.astro';
+import ModelCard from '../../components/ModelCard.astro';
+import AmazonButton from '../../components/AmazonButton.astro';
+import { brands, modelsByBrand, type Brand } from '../../data/catalog';
+import { SITE } from '../../config';
+
+export function getStaticPaths() {
+  return brands.map((b) => ({ params: { brand: b.slug }, props: { brand: b } }));
+}
+const { brand } = Astro.props as { brand: Brand };
+const list = modelsByBrand(brand.slug);
+const recent = list.filter((m) => m.year >= 2026);
+const older = list.filter((m) => m.year < 2026);
+const label = brand.slug === 'apple' ? 'iPhone' : brand.name;
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Accueil', item: SITE.url + '/' },
+    { '@type': 'ListItem', position: 2, name: 'Marques', item: SITE.url + '/marques/' },
+    { '@type': 'ListItem', position: 3, name: brand.name },
+  ],
+};
+---
+<Base title={`Coques ${label} : tous les modèles`} description={`Coques pour ${label} : choisissez votre modèle exact et trouvez la protection adaptée (antichoc, transparente, silicone, portefeuille).`} schema={schema}>
+  <div class="container">
+    <nav class="breadcrumb"><a href="/">Accueil</a><span>›</span><a href="/marques/">Marques</a><span>›</span>{brand.name}</nav>
+    <header class="page-head">
+      <h1>Coques {label}</h1>
+      <p class="muted" style="max-width:720px">{brand.intro}</p>
+    </header>
+    {recent.length > 0 && (
+      <section style="padding:16px 0">
+        <h2 style="margin-top:0">Modèles 2026</h2>
+        <div class="grid grid-3">{recent.map((m) => <ModelCard model={m} />)}</div>
+      </section>
+    )}
+    {older.length > 0 && (
+      <section style="padding:16px 0">
+        <h2>Modèles précédents</h2>
+        <div class="grid grid-3">{older.map((m) => <ModelCard model={m} />)}</div>
+      </section>
+    )}
+    <section class="section" style="padding-top:24px">
+      <div class="callout">
+        <h3>Votre modèle n'est pas dans la liste ?</h3>
+        <p class="small">Recherchez directement « coque » suivie du nom exact de votre téléphone.</p>
+        <AmazonButton query={`coque ${label}`} label={`Rechercher une coque ${label}`} />
+      </div>
+    </section>
+  </div>
+</Base>

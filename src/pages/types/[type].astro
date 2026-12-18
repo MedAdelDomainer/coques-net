@@ -1,0 +1,47 @@
+---
+import Base from '../../layouts/Base.astro';
+import { caseTypes, brands, modelsByBrand, type CaseType } from '../../data/catalog';
+import { amazonSearch } from '../../config';
+
+export function getStaticPaths() {
+  return caseTypes.map((t) => ({ params: { type: t.slug }, props: { type: t } }));
+}
+const { type } = Astro.props as { type: CaseType };
+const plural = type.name.replace('Coque ', 'Coques ').replace('Étui ', 'Étuis ');
+function q(name: string, brand: string) {
+  if (type.slug === 'portefeuille') return `etui portefeuille ${name}`;
+  if (type.slug === 'magnetique') return `coque ${name} ${brand === 'apple' ? 'magsafe' : 'magnetique'}`;
+  return `coque ${name} ${type.keyword}`;
+}
+---
+<Base title={`${plural} : avantages, limites et modèles`} description={`${type.short} Avantages, limites et liens par modèle : iPhone, Samsung, Xiaomi, Pixel, Honor.`}>
+  <div class="container">
+    <nav class="breadcrumb"><a href="/">Accueil</a><span>›</span><a href="/types/">Types de coques</a><span>›</span>{type.name}</nav>
+    <header class="page-head">
+      <span style="font-size:2rem" aria-hidden="true">{type.icon}</span>
+      <h1>{plural}</h1>
+      <p class="muted" style="max-width:720px">{type.short} {type.forWho}</p>
+    </header>
+    <div class="grid grid-2">
+      <div class="card"><h3>✅ Points forts</h3><ul>{type.pros.map((p) => <li>{p}</li>)}</ul></div>
+      <div class="card"><h3>⚠️ Limites</h3><ul>{type.cons.map((p) => <li>{p}</li>)}</ul></div>
+    </div>
+    <h2>{plural} par modèle</h2>
+    {brands.map((b) => {
+      const list = modelsByBrand(b.slug).filter((m) => !(type.slug === 'magnetique' && m.foldable));
+      return (
+        <section style="padding:8px 0 16px">
+          <h3>{b.name}</h3>
+          <div class="grid grid-4">
+            {list.map((m) => (
+              <a class="card" style="padding:12px 14px" href={amazonSearch(q(m.name, m.brand))} target="_blank" rel="sponsored nofollow noopener">
+                <strong style="font-size:.93rem">{type.name.replace(' (MagSafe / Qi2)', '')} {m.name}</strong>
+                <p class="small">Voir sur Amazon ↗</p>
+              </a>
+            ))}
+          </div>
+        </section>
+      );
+    })}
+  </div>
+</Base>

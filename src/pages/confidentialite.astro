@@ -1,0 +1,38 @@
+---
+import Page from '../layouts/Page.astro';
+import { SITE } from '../config';
+---
+<Page title="Politique de confidentialité" description="Politique de confidentialité de Coques.net : données collectées, cookies, droits RGPD.">
+  <p>Dernière mise à jour : {SITE.lastUpdate}.</p>
+
+  <h2>Données collectées</h2>
+  <p>
+    Coques.net ne propose ni compte utilisateur, ni formulaire, ni newsletter. Le site ne dépose <strong>aucun cookie
+    publicitaire ou de suivi</strong> lors de votre navigation.
+  </p>
+  <p>
+    Comme tout hébergeur, Cloudflare traite techniquement certaines données (adresse IP, type de navigateur, pages
+    demandées) pour afficher le site, le sécuriser et produire des statistiques de fréquentation anonymes, sans cookie.
+  </p>
+
+  <h2>Liens vers Amazon</h2>
+  <p>
+    Lorsque vous cliquez sur un lien vers Amazon.fr, vous quittez Coques.net. Amazon peut alors déposer ses propres
+    cookies, notamment pour attribuer une commission à Coques.net si vous effectuez un achat. Ces traitements relèvent de
+    la politique de confidentialité d'Amazon. Coques.net ne reçoit aucune donnée personnelle vous concernant : seulement
+    des rapports globaux et anonymes sur les ventes.
+  </p>
+
+  <h2>Contact par e-mail</h2>
+  <p>
+    Si vous nous écrivez à <a href={`mailto:${SITE.email}`}>{SITE.email}</a>, votre adresse et votre message sont
+    utilisés uniquement pour vous répondre, puis conservés au maximum 12 mois.
+  </p>
+
+  <h2>Vos droits</h2>
+  <p>
+    Conformément au Règlement général sur la protection des données (RGPD), vous disposez d'un droit d'accès, de
+    rectification, d'effacement et d'opposition concernant vos données. Pour l'exercer, écrivez à
+    <a href={`mailto:${SITE.email}`}>{SITE.email}</a>. Vous pouvez aussi saisir la CNIL (<a href="https://www.cnil.fr" rel="noopener">www.cnil.fr</a>).
+  </p>
+</Page>

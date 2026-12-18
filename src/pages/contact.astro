@@ -1,0 +1,12 @@
+---
+import Page from '../layouts/Page.astro';
+import { SITE } from '../config';
+---
+<Page title="Contact" description="Contacter l'équipe de Coques.net.">
+  <p>Une question, une erreur à signaler ou un modèle de téléphone à ajouter ? Écrivez-nous :</p>
+  <p><a class="btn btn-outline" href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
+  <p class="muted small">
+    Coques.net ne vend aucun produit. Pour une question sur une commande, une livraison ou un retour, contactez directement
+    le vendeur depuis votre compte Amazon.
+  </p>
+</Page>

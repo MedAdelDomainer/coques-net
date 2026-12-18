@@ -1,0 +1,92 @@
+---
+import '@fontsource-variable/inter';
+import '../styles/global.css';
+import { SITE, DISCLOSURE } from '../config';
+import { brands } from '../data/catalog';
+
+interface Props {
+  title: string;
+  description?: string;
+  schema?: object | object[];
+  noindex?: boolean;
+}
+const { title, description = SITE.description, schema, noindex = false } = Astro.props;
+const canonical = new URL(Astro.url.pathname, SITE.url).href;
+const fullTitle = title.includes('Coques.net') ? title : `${title} | Coques.net`;
+const schemas = schema ? (Array.isArray(schema) ? schema : [schema]) : [];
+---
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:site_name" content="Coques.net" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta name="theme-color" content="#0e7c66" />
+    {schemas.map((s) => <script type="application/ld+json" set:html={JSON.stringify(s)} />)}
+  </head>
+  <body>
+    <div class="disclosure-bar">{DISCLOSURE} <a href="/affiliation/">En savoir plus</a></div>
+    <header class="site-header">
+      <div class="container">
+        <a href="/" class="logo" aria-label="Coques.net, accueil">
+          <span class="logo-mark">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/></svg>
+          </span>
+          <span>Coques<span class="tld">.net</span></span>
+        </a>
+        <nav class="nav" aria-label="Navigation principale">
+          <a href="/marques/">Marques</a>
+          <a href="/types/" class="hide-sm">Types de coques</a>
+          <a href="/guides/">Guides</a>
+        </nav>
+      </div>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div>
+            <a href="/" class="logo"><span>Coques<span class="tld">.net</span></span></a>
+            <p style="margin-top:10px">Guides indépendants pour choisir la bonne coque pour votre smartphone. Nous ne vendons rien directement : nos liens mènent vers Amazon.fr.</p>
+          </div>
+          <div>
+            <h4>Marques</h4>
+            <ul>{brands.map((b) => <li><a href={`/marques/${b.slug}/`}>{b.name}</a></li>)}</ul>
+          </div>
+          <div>
+            <h4>Ressources</h4>
+            <ul>
+              <li><a href="/guides/">Guides d'achat</a></li>
+              <li><a href="/types/">Types de coques</a></li>
+              <li><a href="/a-propos/">Notre méthode</a></li>
+              <li><a href="/contact/">Contact</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>Informations</h4>
+            <ul>
+              <li><a href="/mentions-legales/">Mentions légales</a></li>
+              <li><a href="/confidentialite/">Confidentialité</a></li>
+              <li><a href="/affiliation/">Affiliation</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <p>© {new Date().getFullYear()} Coques.net. {DISCLOSURE} Amazon et le logo Amazon sont des marques d'Amazon.com, Inc. ou de ses filiales. Les noms de téléphones cités sont des marques de leurs propriétaires respectifs.</p>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

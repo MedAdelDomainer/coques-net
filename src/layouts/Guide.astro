@@ -1,0 +1,56 @@
+---
+import Base from './Base.astro';
+import { SITE } from '../config';
+const { frontmatter } = Astro.props;
+const guides = Object.values(import.meta.glob('../pages/guides/*.md', { eager: true })) as any[];
+const others = guides
+  .filter((g) => g.frontmatter.title !== frontmatter.title)
+  .slice(0, 4);
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: frontmatter.title,
+    description: frontmatter.description,
+    inLanguage: 'fr-FR',
+    dateModified: frontmatter.updated,
+    author: { '@type': 'Organization', name: 'Coques.net' },
+    publisher: { '@type': 'Organization', name: 'Coques.net' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Accueil', item: SITE.url + '/' },
+      { '@type': 'ListItem', position: 2, name: 'Guides', item: SITE.url + '/guides/' },
+      { '@type': 'ListItem', position: 3, name: frontmatter.title },
+    ],
+  },
+];
+---
+<Base title={frontmatter.title} description={frontmatter.description} schema={schema}>
+  <div class="container">
+    <nav class="breadcrumb" aria-label="Fil d'Ariane"><a href="/">Accueil</a><span>›</span><a href="/guides/">Guides</a><span>›</span>{frontmatter.short ?? frontmatter.title}</nav>
+    <header class="page-head">
+      <span class="eyebrow">Guide d'achat</span>
+      <h1>{frontmatter.title}</h1>
+      <p class="muted small">Mis à jour : {frontmatter.updatedLabel ?? SITE.lastUpdate}</p>
+    </header>
+    <div class="layout-article">
+      <article class="prose"><slot /></article>
+      <aside class="aside">
+        <div class="callout">
+          <h3>Trouver la coque de votre modèle</h3>
+          <p class="small">Plus de 35 modèles iPhone, Samsung, Xiaomi, Pixel et Honor.</p>
+          <a class="btn btn-outline" href="/marques/">Choisir ma marque</a>
+        </div>
+        <div class="card">
+          <h3>Autres guides</h3>
+          <ul style="padding-left:18px;margin:0">
+            {others.map((g) => <li><a href={g.url + '/'}>{g.frontmatter.short ?? g.frontmatter.title}</a></li>)}
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </div>
+</Base>

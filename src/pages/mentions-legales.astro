@@ -1,0 +1,43 @@
+---
+import Page from '../layouts/Page.astro';
+import { SITE } from '../config';
+---
+<Page title="Mentions légales" description="Mentions légales du site Coques.net : éditeur, hébergeur, propriété intellectuelle.">
+  <h2>Éditeur du site</h2>
+  <p>
+    Le site <strong>Coques.net</strong> est édité par <strong>{SITE.editor}</strong>, à titre individuel.<br />
+    Contact : <a href={`mailto:${SITE.email}`}>{SITE.email}</a><br />
+    Directeur de la publication : {SITE.editor}
+  </p>
+
+  <h2>Hébergement</h2>
+  <p>
+    Le site est hébergé par <strong>Cloudflare, Inc.</strong> (service Cloudflare Pages),<br />
+    101 Townsend St, San Francisco, CA 94107, États-Unis — <a href="https://www.cloudflare.com" rel="noopener">www.cloudflare.com</a>
+  </p>
+
+  <h2>Activité</h2>
+  <p>
+    Coques.net est un site d'information et de conseils sur les coques et protections de smartphones. Le site ne vend
+    aucun produit directement. Certains liens sont des liens d'affiliation vers Amazon.fr :
+    voir notre page <a href="/affiliation/">Affiliation</a>.
+  </p>
+
+  <h2>Propriété intellectuelle</h2>
+  <p>
+    Les textes, la structure et les éléments graphiques du site sont la propriété de l'éditeur, sauf mention contraire.
+    Toute reproduction sans autorisation est interdite. Les noms de marques et de modèles de téléphones cités (Apple,
+    iPhone, Samsung, Galaxy, Xiaomi, Redmi, POCO, Google, Pixel, Honor…) appartiennent à leurs propriétaires respectifs
+    et sont utilisés uniquement pour identifier les produits compatibles. Coques.net n'est affilié à aucun de ces fabricants.
+  </p>
+
+  <h2>Responsabilité</h2>
+  <p>
+    Les informations publiées sont fournies à titre indicatif. Malgré le soin apporté à leur rédaction, elles peuvent
+    contenir des erreurs ou évoluer. Avant tout achat, vérifiez sur la fiche du vendeur la compatibilité de la coque avec
+    votre modèle exact, ainsi que le prix et les conditions de vente.
+  </p>
+
+  <h2>Données personnelles</h2>
+  <p>Voir notre <a href="/confidentialite/">politique de confidentialité</a>.</p>
+</Page>

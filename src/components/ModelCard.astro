@@ -1,0 +1,14 @@
+---
+import PhoneIcon from './PhoneIcon.astro';
+import { getBrand, type Model } from '../data/catalog';
+interface Props { model: Model }
+const { model } = Astro.props;
+const brand = getBrand(model.brand);
+---
+<a href={`/coque-${model.slug}/`} class="card model-card">
+  <PhoneIcon color={brand.color} foldable={model.foldable} />
+  <span class="meta">
+    <strong>Coque {model.name}</strong>
+    {model.badge && <span class={`badge ${model.badge.toLowerCase()}`}>{model.badge}</span>}
+  </span>
+</a>

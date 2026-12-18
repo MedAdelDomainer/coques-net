@@ -1,0 +1,22 @@
+---
+import Base from '../../layouts/Base.astro';
+const guides = Object.values(import.meta.glob('./*.md', { eager: true })) as any[];
+const href = (u: string) => (u.endsWith('/') ? u : u + '/');
+---
+<Base title="Guides d'achat de coques de téléphone" description="Nos guides pour bien choisir sa coque : antichoc, transparente, MagSafe, portefeuille, pliables. Conseils pratiques et erreurs à éviter.">
+  <div class="container">
+    <nav class="breadcrumb"><a href="/">Accueil</a><span>›</span>Guides</nav>
+    <header class="page-head">
+      <h1>Guides d'achat</h1>
+      <p class="muted">Des conseils clairs pour choisir et entretenir votre coque.</p>
+    </header>
+    <div class="grid grid-2" style="padding-bottom:48px">
+      {guides.map((g) => (
+        <a class="card" href={href(g.url)}>
+          <h3>{g.frontmatter.title}</h3>
+          <p>{g.frontmatter.description}</p>
+        </a>
+      ))}
+    </div>
+  </div>
+</Base>
