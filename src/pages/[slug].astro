@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import PhoneIcon from '../components/PhoneIcon.astro';
 import ModelCard from '../components/ModelCard.astro';
 import AmazonButton from '../components/AmazonButton.astro';
+import ProductGrid from '../components/ProductGrid.astro';
 import { models, caseTypes, getBrand, modelsByBrand, type Model, type CaseType } from '../data/catalog';
 import { SITE } from '../config';
 
@@ -97,9 +98,12 @@ const schema = [
         </p>
         {model.note && <blockquote><p><strong>À savoir :</strong> {model.note}</p></blockquote>}
 
-        <h2>Les types de coques pour {model.name}</h2>
       </div>
     </div>
+
+    <ProductGrid slug={model.slug} modelName={model.name} />
+
+    <div class="prose"><h2>Les types de coques pour {model.name}</h2></div>
 
     <div class="grid grid-3">
       {types.map((t) => (
